@@ -1,0 +1,22 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    handle_all_throwables: true
+    trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']
+    php_errors:
+        log: true
+    uid:
+        default_uuid_version: 7
+        time_based_uuid_version: 7
+    validation:
+        email_validation_mode: html5
+    http_client:
+        scoped_clients:
+            llm.client:
+                base_uri: 'https://generativelanguage.googleapis.com'
+                timeout: '%env(int:LLM_TIMEOUT_SECONDS)%'
+
+when@test:
+    framework:
+        test: true

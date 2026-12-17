@@ -1,0 +1,75 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        profiling_collect_backtrace: '%kernel.debug%'
+        use_savepoints: true
+        types:
+            uuid: Symfony\Bridge\Doctrine\Types\UuidType
+    orm:
+        auto_generate_proxy_classes: true
+        enable_lazy_ghost_objects: true
+        report_fields_where_declared: true
+        validate_xml_mapping: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        auto_mapping: true
+        mappings:
+            Identity:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Modules/Identity/Domain/Entity'
+                prefix: 'App\Modules\Identity\Domain\Entity'
+                alias: Identity
+            Resume:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Modules/Resume/Domain/Entity'
+                prefix: 'App\Modules\Resume\Domain\Entity'
+                alias: Resume
+            Template:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Modules/Template/Domain/Entity'
+                prefix: 'App\Modules\Template\Domain\Entity'
+                alias: Template
+            JobAnalysis:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Modules/JobAnalysis/Domain/Entity'
+                prefix: 'App\Modules\JobAnalysis\Domain\Entity'
+                alias: JobAnalysis
+            AiAssistant:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Modules/AiAssistant/Domain/Entity'
+                prefix: 'App\Modules\AiAssistant\Domain\Entity'
+                alias: AiAssistant
+            CareerTracking:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Modules/CareerTracking/Domain/Entity'
+                prefix: 'App\Modules\CareerTracking\Domain\Entity'
+                alias: CareerTracking
+            Billing:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Modules/Billing/Domain/Entity'
+                prefix: 'App\Modules\Billing\Domain\Entity'
+                alias: Billing
+            Shared:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Modules/Shared/Domain/Entity'
+                prefix: 'App\Modules\Shared\Domain\Entity'
+                alias: Shared
+
+when@prod:
+    doctrine:
+        orm:
+            auto_generate_proxy_classes: false
+            proxy_dir: '%kernel.build_dir%/doctrine/orm/Proxies'
+            query_cache_driver:
+                type: pool
+                pool: doctrine.system_cache_pool
+            result_cache_driver:
+                type: pool
+                pool: doctrine.result_cache_pool

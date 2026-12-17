@@ -1,0 +1,39 @@
+security:
+    password_hashers:
+        App\Modules\Identity\Domain\Entity\User:
+            algorithm: argon2id
+            memory_cost: 65536
+            time_cost: 4
+            threads: 1
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Modules\Identity\Domain\Entity\User
+                property: email
+
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_USER]
+        ROLE_SUPER_ADMIN: [ROLE_ADMIN, ROLE_ALLOWED_TO_SWITCH]
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        api:
+            pattern: ^/api/v1
+            stateless: true
+            provider: app_user_provider
+            custom_authenticators:
+                - App\Modules\Identity\Infrastructure\Security\JwtAccessTokenAuthenticator
+
+    access_control:
+        - { path: ^/api/v1/health$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/docs, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/auth/(register|login|verify-email|forgot-password|reset-password|refresh|logout)$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/templates/public$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/plans$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/webhooks/stripe$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/admin, roles: ROLE_ADMIN }
+        - { path: ^/api/v1, roles: IS_AUTHENTICATED_FULLY }

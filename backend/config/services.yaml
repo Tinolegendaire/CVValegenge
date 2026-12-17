@@ -1,0 +1,52 @@
+parameters:
+    app.frontend_url: '%env(FRONTEND_URL)%'
+    app.jwt.private_key_path: '%env(resolve:JWT_PRIVATE_KEY_PATH)%'
+    app.jwt.public_key_path: '%env(resolve:JWT_PUBLIC_KEY_PATH)%'
+    app.jwt.passphrase: '%env(JWT_PASSPHRASE)%'
+    app.jwt.access_ttl_seconds: '%env(int:JWT_ACCESS_TTL_SECONDS)%'
+    app.refresh_token.ttl_seconds: '%env(int:REFRESH_TOKEN_TTL_SECONDS)%'
+    app.stripe.secret_key: '%env(STRIPE_SECRET_KEY)%'
+    app.stripe.webhook_secret: '%env(STRIPE_WEBHOOK_SECRET)%'
+    app.llm.provider: '%env(LLM_PROVIDER)%'
+    app.llm.api_key: '%env(LLM_API_KEY)%'
+    app.llm.model: '%env(LLM_MODEL)%'
+    app.llm.timeout_seconds: '%env(int:LLM_TIMEOUT_SECONDS)%'
+    app.storage.avatar_dir: '%env(resolve:AVATAR_STORAGE_DIR)%'
+    app.storage.export_tmp_dir: '%env(resolve:EXPORT_TEMP_DIR)%'
+    app.mailer.from_address: '%env(MAILER_FROM_ADDRESS)%'
+    app.mailer.from_name: '%env(MAILER_FROM_NAME)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $frontendUrl: '%app.frontend_url%'
+            $jwtPrivateKeyPath: '%app.jwt.private_key_path%'
+            $jwtPublicKeyPath: '%app.jwt.public_key_path%'
+            $jwtPassphrase: '%app.jwt.passphrase%'
+            $jwtAccessTtlSeconds: '%app.jwt.access_ttl_seconds%'
+            $refreshTokenTtlSeconds: '%app.refresh_token.ttl_seconds%'
+            $stripeSecretKey: '%app.stripe.secret_key%'
+            $stripeWebhookSecret: '%app.stripe.webhook_secret%'
+            $llmProviderName: '%app.llm.provider%'
+            $llmApiKey: '%app.llm.api_key%'
+            $llmModel: '%app.llm.model%'
+            $llmTimeoutSeconds: '%app.llm.timeout_seconds%'
+            $avatarStorageDir: '%app.storage.avatar_dir%'
+            $exportTempDir: '%app.storage.export_tmp_dir%'
+            $mailerFromAddress: '%app.mailer.from_address%'
+            $mailerFromName: '%app.mailer.from_name%'
+            $appEnv: '%kernel.environment%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Modules/*/Domain/Entity/'
+            - '../src/Modules/*/Domain/ValueObject/'
+            - '../src/Modules/*/Application/DTO/'
+
+    App\Modules\*\Presentation\Controller\:
+        resource: '../src/Modules/*/Presentation/Controller/'
+        tags: ['controller.service_arguments']
