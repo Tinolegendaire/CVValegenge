@@ -1,6 +1,0 @@
-{
-  "name": "ProfilATS",
-  "description": "Plateforme SaaS professionnelle de création, d'optimisation ATS et de gestion de CV, candidatures et lettres de motivation.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
