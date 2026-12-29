@@ -17,6 +17,25 @@ framework:
             doctrine.result_cache_pool:
                 adapter: cache.adapter.redis
 
+when@dev:
+    framework:
+        cache:
+            app: cache.adapter.filesystem
+            pools:
+                cache.rate_limiter:
+                    adapter: cache.adapter.filesystem
+                    default_lifetime: 3600
+                cache.templates:
+                    adapter: cache.adapter.filesystem
+                    default_lifetime: 1800
+                cache.plans:
+                    adapter: cache.adapter.filesystem
+                    default_lifetime: 1800
+                doctrine.system_cache_pool:
+                    adapter: cache.adapter.filesystem
+                doctrine.result_cache_pool:
+                    adapter: cache.adapter.filesystem
+
 when@test:
     framework:
         cache:
@@ -27,4 +46,8 @@ when@test:
                 cache.templates:
                     adapter: cache.adapter.array
                 cache.plans:
+                    adapter: cache.adapter.array
+                doctrine.system_cache_pool:
+                    adapter: cache.adapter.array
+                doctrine.result_cache_pool:
                     adapter: cache.adapter.array

@@ -1,4 +1,26 @@
 parameters:
+    env(FRONTEND_URL): 'http://localhost:3000'
+    env(JWT_PRIVATE_KEY_PATH): '%kernel.project_dir%/config/jwt/private.pem'
+    env(JWT_PUBLIC_KEY_PATH): '%kernel.project_dir%/config/jwt/public.pem'
+    env(JWT_PASSPHRASE): ''
+    env(JWT_ACCESS_TTL_SECONDS): '900'
+    env(REFRESH_TOKEN_TTL_SECONDS): '2592000'
+    env(STRIPE_SECRET_KEY): ''
+    env(STRIPE_WEBHOOK_SECRET): ''
+    env(LLM_PROVIDER): 'gemini'
+    env(LLM_API_KEY): ''
+    env(LLM_MODEL): 'gemini-2.5-flash'
+    env(LLM_TIMEOUT_SECONDS): '25'
+    env(AVATAR_STORAGE_DIR): '%kernel.project_dir%/var/storage/avatars'
+    env(EXPORT_TEMP_DIR): '%kernel.project_dir%/var/storage/exports_tmp'
+    env(MAILER_FROM_ADDRESS): 'no-reply@profilats.local'
+    env(MAILER_FROM_NAME): 'ProfilATS'
+    env(MAILER_DSN): 'null://null'
+    env(MESSENGER_TRANSPORT_DSN): 'sync://'
+    env(CORS_ALLOW_ORIGIN): '^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'
+    env(REDIS_URL): 'redis://127.0.0.1:6379'
+    env(DATABASE_URL): 'mysql://127.0.0.1:3306/profilats?serverVersion=8.0.36&charset=utf8mb4'
+
     app.frontend_url: '%env(FRONTEND_URL)%'
     app.jwt.private_key_path: '%env(resolve:JWT_PRIVATE_KEY_PATH)%'
     app.jwt.public_key_path: '%env(resolve:JWT_PUBLIC_KEY_PATH)%'
@@ -38,15 +60,17 @@ services:
             $mailerFromAddress: '%app.mailer.from_address%'
             $mailerFromName: '%app.mailer.from_name%'
             $appEnv: '%kernel.environment%'
+            $appSecret: '%kernel.secret%'
 
     App\:
         resource: '../src/'
         exclude:
             - '../src/Kernel.php'
             - '../src/Modules/*/Domain/Entity/'
+            - '../src/Modules/*/Domain/Enum/'
+            - '../src/Modules/*/Domain/Exception/'
+            - '../src/Modules/*/Domain/Model/'
             - '../src/Modules/*/Domain/ValueObject/'
             - '../src/Modules/*/Application/DTO/'
-
-    App\Modules\*\Presentation\Controller\:
-        resource: '../src/Modules/*/Presentation/Controller/'
-        tags: ['controller.service_arguments']
+            - '../src/Modules/*/Application/Message/'
+            - '../src/Modules/*/Presentation/ApiResource/'

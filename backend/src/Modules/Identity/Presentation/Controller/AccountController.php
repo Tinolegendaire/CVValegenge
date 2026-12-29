@@ -7,6 +7,7 @@ namespace App\Modules\Identity\Presentation\Controller;
 use App\Modules\CareerTracking\Infrastructure\Repository\ApplicationRepository;
 use App\Modules\Identity\Application\DTO\ChangePasswordRequest;
 use App\Modules\Identity\Application\DTO\UpdateProfileRequest;
+use App\Modules\Identity\Application\Message\PurgeDeletedAccountMessage;
 use App\Modules\Identity\Domain\Entity\RefreshToken;
 use App\Modules\Identity\Domain\Entity\User;
 use App\Modules\Identity\Infrastructure\Repository\RefreshTokenRepository;
@@ -19,6 +20,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -35,6 +37,7 @@ final class AccountController extends AbstractController
         private readonly ResumeRepository $resumeRepository,
         private readonly ApplicationRepository $applicationRepository,
         private readonly AuditLoggerInterface $auditLogger,
+        private readonly MessageBusInterface $messageBus,
     ) {
     }
 
@@ -178,6 +181,7 @@ final class AccountController extends AbstractController
         $this->refreshTokenRepository->revokeAllForUser($user);
         $this->entityManager->flush();
 
+        $this->messageBus->dispatch(new PurgeDeletedAccountMessage($userId->toRfc4122()));
         $this->auditLogger->log('ACCOUNT_DELETED_GDPR', 'User', $userId->toRfc4122(), $userId);
 
         $response = new JsonResponse(['message' => 'Votre compte a été supprimé et vos données personnelles anonymisées.']);

@@ -64,14 +64,19 @@ final class ExportController extends AbstractController
 
         $model = $this->mapper->map($resume);
 
-        if ($format === 'docx') {
-            $binary = $this->phpWordExporter->generateDocxBinary($model);
-            $verification = $this->verifier->verifyDocx($binary, $model);
-            $mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-        } else {
-            $binary = $this->mpdfExporter->generatePdfBinary($model);
-            $verification = $this->verifier->verifyPdf($binary, $model);
-            $mime = 'application/pdf';
+        try {
+            if ($format === 'docx') {
+                $binary = $this->phpWordExporter->generateDocxBinary($model);
+                $verification = $this->verifier->verifyDocx($binary, $model);
+                $mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            } else {
+                $binary = $this->mpdfExporter->generatePdfBinary($model);
+                $verification = $this->verifier->verifyPdf($binary, $model);
+                $mime = 'application/pdf';
+            }
+        } catch (\Throwable $e) {
+            $this->subscriptionQuotaService->releaseQuota($user, 'EXPORTS', true);
+            throw $e;
         }
 
         if (!$verification['ok']) {

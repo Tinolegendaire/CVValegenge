@@ -332,7 +332,12 @@ final class AuthController extends AbstractController
         if ($origin !== null) {
             $allowedHost = parse_url($this->frontendUrl, PHP_URL_HOST);
             $originHost = parse_url($origin, PHP_URL_HOST);
-            if ($allowedHost !== null && $originHost !== $allowedHost) {
+            $loopback = ['localhost', '127.0.0.1'];
+            $sameLoopback = is_string($allowedHost) && is_string($originHost)
+                && in_array($allowedHost, $loopback, true)
+                && in_array($originHost, $loopback, true);
+
+            if ($allowedHost !== null && $originHost !== $allowedHost && !$sameLoopback) {
                 throw new DomainException('Origine non autorisée.', 'ORIGIN_FORBIDDEN', Response::HTTP_FORBIDDEN);
             }
         }

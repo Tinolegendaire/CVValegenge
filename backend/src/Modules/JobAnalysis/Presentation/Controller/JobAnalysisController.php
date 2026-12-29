@@ -73,7 +73,12 @@ final class JobAnalysisController extends AbstractController
         $this->denyAccessUnlessGranted(ResumeVoter::VIEW, $resume);
         $this->subscriptionQuotaService->consumeQuota($user, 'ANALYSES', true);
 
-        $analysis = $this->analysisService->analyze($user, $resume, $offerText, $title, $company);
+        try {
+            $analysis = $this->analysisService->analyze($user, $resume, $offerText, $title, $company);
+        } catch (\Throwable $e) {
+            $this->subscriptionQuotaService->releaseQuota($user, 'ANALYSES', true);
+            throw $e;
+        }
 
         return new JsonResponse($this->serialize($analysis), Response::HTTP_CREATED);
     }

@@ -110,7 +110,7 @@ final class BillingController extends AbstractController
     {
         $data = json_decode($request->getContent(), true);
         $planCode = is_array($data) && is_string($data['planCode'] ?? null) ? strtoupper($data['planCode']) : '';
-        $interval = is_array($data) && $data['interval'] === 'yearly' ? 'yearly' : 'monthly';
+        $interval = is_array($data) && ($data['interval'] ?? null) === 'yearly' ? 'yearly' : 'monthly';
 
         $tier = PlanTier::tryFrom($planCode);
         if ($tier === null) {

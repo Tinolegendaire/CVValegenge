@@ -1,6 +1,5 @@
 framework:
     messenger:
-        failure_transport: failed
         transports:
             async:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
@@ -9,17 +8,23 @@ framework:
                     delay: 2000
                     multiplier: 2
                     max_delay: 30000
-            failed: 'doctrine://default?queue_name=failed'
             sync: 'sync://'
 
         routing:
             'App\Modules\Identity\Application\Message\SendVerificationEmailMessage': async
             'App\Modules\Identity\Application\Message\SendPasswordResetEmailMessage': async
             'App\Modules\Identity\Application\Message\PurgeDeletedAccountMessage': async
-            'App\Modules\Billing\Application\Message\ProcessStripeWebhookMessage': async
+
+when@dev:
+    framework:
+        messenger:
+            transports:
+                async:
+                    dsn: 'sync://'
 
 when@test:
     framework:
         messenger:
             transports:
-                async: 'sync://'
+                async:
+                    dsn: 'sync://'

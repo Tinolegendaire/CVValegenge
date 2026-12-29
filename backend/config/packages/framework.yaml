@@ -15,7 +15,7 @@ framework:
         scoped_clients:
             llm.client:
                 base_uri: 'https://generativelanguage.googleapis.com'
-                timeout: '%env(int:LLM_TIMEOUT_SECONDS)%'
+                timeout: '%env(float:LLM_TIMEOUT_SECONDS)%'
 
 when@test:
     framework:

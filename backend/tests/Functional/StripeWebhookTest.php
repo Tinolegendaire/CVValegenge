@@ -73,7 +73,7 @@ final class StripeWebhookTest extends TestCase
     public function testRejectsCheckoutAmountMismatch(): void
     {
         $user = new User('buyer@example.com', 'hash');
-        $proPlan = new Plan(PlanTier::PRO, 'Pro', 1400, 13400, 'EUR', ['RESUMES' => 5], ['ai_assistant' => true]);
+        $proPlan = new Plan(PlanTier::PRO, 'Pro', 1400, 13400, ['RESUMES' => 5], ['ai_assistant' => true], currency: 'EUR');
 
         $eventRepo = $this->createMock(EntityRepository::class);
         $eventRepo->method('findOneBy')->willReturn(null);
@@ -128,8 +128,8 @@ final class StripeWebhookTest extends TestCase
     public function testActivatesSubscriptionOnValidCheckoutAndDowngradesOnRefund(): void
     {
         $user = new User('buyer@example.com', 'hash');
-        $freePlan = new Plan(PlanTier::FREE, 'Gratuit', 0, 0, 'EUR', ['RESUMES' => 1], []);
-        $proPlan = new Plan(PlanTier::PRO, 'Pro', 1400, 13400, 'EUR', ['RESUMES' => 5], ['ai_assistant' => true]);
+        $freePlan = new Plan(PlanTier::FREE, 'Gratuit', 0, 0, ['RESUMES' => 1], [], currency: 'EUR');
+        $proPlan = new Plan(PlanTier::PRO, 'Pro', 1400, 13400, ['RESUMES' => 5], ['ai_assistant' => true], currency: 'EUR');
         $subscription = new Subscription($user, $freePlan);
         $payment = new Payment($user, $subscription, 'pi_valid_1', 'cs_valid_1', 1400, 'EUR', 'PAID');
 

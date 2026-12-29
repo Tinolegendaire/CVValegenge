@@ -7,6 +7,7 @@ namespace App\Modules\Resume\Presentation\Controller;
 use App\Modules\Billing\Application\Service\SubscriptionQuotaService;
 use App\Modules\Identity\Domain\Entity\User;
 use App\Modules\Resume\Application\Service\ResumeSerializer;
+use App\Modules\Resume\Application\Service\ResumeTranslationService;
 use App\Modules\Resume\Domain\Entity\Certification;
 use App\Modules\Resume\Domain\Entity\Education;
 use App\Modules\Resume\Domain\Entity\Experience;
@@ -42,6 +43,7 @@ final class ResumeController extends AbstractController
         private readonly ResumeRepository $resumeRepository,
         private readonly ResumeTemplateRepository $templateRepository,
         private readonly ResumeSerializer $resumeSerializer,
+        private readonly ResumeTranslationService $resumeTranslationService,
         private readonly SubscriptionQuotaService $subscriptionQuotaService,
         private readonly SecurePhotoUploadService $photoUploadService,
         private readonly RateLimiterFactoryInterface $avatarUploadLimiter,
@@ -461,12 +463,38 @@ final class ResumeController extends AbstractController
         foreach ($source->getSkills() as $sk) {
             $copy->addSkill(new Skill($copy, $sk->getName(), $sk->getCategory(), $sk->getLevel(), $sk->getPosition()));
         }
+        foreach ($source->getCertifications() as $cert) {
+            $copy->addCertification(new Certification($copy, $cert->getName(), $cert->getIssuer(), $cert->getIssuedAt(), $cert->getExpiresAt(), $cert->getCredentialId(), $cert->getPosition()));
+        }
+        foreach ($source->getLanguages() as $lang) {
+            $copy->addLanguage(new Language($copy, $lang->getName(), $lang->getProficiency(), $lang->getPosition()));
+        }
+        foreach ($source->getProjects() as $proj) {
+            $copy->addProject(new Project($copy, $proj->getName(), $proj->getRole(), $proj->getUrl(), $proj->getStartDate(), $proj->getEndDate(), $proj->getDescription(), $proj->getPosition()));
+        }
 
         $this->entityManager->persist($copy);
         $this->resumeSerializer->createSnapshot($copy, 'Duplication');
         $this->entityManager->flush();
 
         return new JsonResponse($this->resumeSerializer->toArray($copy), Response::HTTP_CREATED);
+    }
+
+    #[Route('/{id}/translate', name: 'api_v1_resumes_translate', methods: ['POST'])]
+    public function translate(#[CurrentUser] User $user, string $id, Request $request): JsonResponse
+    {
+        $source = $this->findResumeOrFail($id);
+        $this->denyAccessUnlessGranted(ResumeVoter::VIEW, $source);
+
+        $data = $this->decodeJson($request);
+        $targetLocale = is_string($data['targetLocale'] ?? null) ? strtolower(trim($data['targetLocale'])) : 'en';
+
+        $result = $this->resumeTranslationService->translateToLocale($user, $source, $targetLocale);
+        $payload = $this->resumeSerializer->toArray($result['resume']);
+        $payload['translationMode'] = $result['translationMode'];
+        $payload['notice'] = $result['notice'];
+
+        return new JsonResponse($payload, Response::HTTP_CREATED);
     }
 
     #[Route('/{id}/versions', name: 'api_v1_resumes_versions_list', methods: ['GET'])]
@@ -555,6 +583,7 @@ final class ResumeController extends AbstractController
             $this->photoUploadService->deleteFile($oldPhoto);
         }
 
+        $resume->touch();
         $this->entityManager->flush();
 
         return new JsonResponse([
@@ -593,6 +622,7 @@ final class ResumeController extends AbstractController
         if ($pi !== null && $photo !== null) {
             $pi->setPhotoFile(null);
             $this->photoUploadService->deleteFile($photo);
+            $resume->touch();
             $this->entityManager->flush();
         }
 

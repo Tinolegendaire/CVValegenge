@@ -226,5 +226,69 @@ final class ResumeSerializer
                 (int) ($sk['position'] ?? $idx)
             ));
         }
+
+        $resume->getEducations()->clear();
+        foreach (($snapshot['educations'] ?? []) as $idx => $ed) {
+            if (!is_array($ed) || !is_string($ed['startDate'] ?? null)) {
+                continue;
+            }
+            $resume->addEducation(new Education(
+                $resume,
+                (string) ($ed['degree'] ?? ''),
+                (string) ($ed['institution'] ?? ''),
+                new \DateTimeImmutable($ed['startDate']),
+                is_string($ed['endDate'] ?? null) ? new \DateTimeImmutable($ed['endDate']) : null,
+                (bool) ($ed['isCurrent'] ?? false),
+                (string) ($ed['fieldOfStudy'] ?? ''),
+                (string) ($ed['description'] ?? ''),
+                (int) ($ed['position'] ?? $idx)
+            ));
+        }
+
+        $resume->getCertifications()->clear();
+        foreach (($snapshot['certifications'] ?? []) as $idx => $c) {
+            if (!is_array($c) || trim((string) ($c['name'] ?? '')) === '') {
+                continue;
+            }
+            $resume->addCertification(new Certification(
+                $resume,
+                (string) $c['name'],
+                (string) ($c['issuer'] ?? ''),
+                is_string($c['issuedAt'] ?? null) ? new \DateTimeImmutable($c['issuedAt']) : null,
+                is_string($c['expiresAt'] ?? null) ? new \DateTimeImmutable($c['expiresAt']) : null,
+                is_string($c['credentialId'] ?? null) ? $c['credentialId'] : null,
+                (int) ($c['position'] ?? $idx)
+            ));
+        }
+
+        $resume->getLanguages()->clear();
+        foreach (($snapshot['languages'] ?? []) as $idx => $l) {
+            if (!is_array($l) || trim((string) ($l['name'] ?? '')) === '') {
+                continue;
+            }
+            $resume->addLanguage(new Language(
+                $resume,
+                (string) $l['name'],
+                (string) ($l['proficiency'] ?? 'B2'),
+                (int) ($l['position'] ?? $idx)
+            ));
+        }
+
+        $resume->getProjects()->clear();
+        foreach (($snapshot['projects'] ?? []) as $idx => $p) {
+            if (!is_array($p) || trim((string) ($p['name'] ?? '')) === '') {
+                continue;
+            }
+            $resume->addProject(new Project(
+                $resume,
+                (string) $p['name'],
+                (string) ($p['role'] ?? ''),
+                is_string($p['url'] ?? null) ? $p['url'] : null,
+                is_string($p['startDate'] ?? null) ? new \DateTimeImmutable($p['startDate']) : null,
+                is_string($p['endDate'] ?? null) ? new \DateTimeImmutable($p['endDate']) : null,
+                (string) ($p['description'] ?? ''),
+                (int) ($p['position'] ?? $idx)
+            ));
+        }
     }
 }

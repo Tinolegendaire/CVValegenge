@@ -15,7 +15,7 @@ final class HealthController extends AbstractController
 {
     public function __construct(
         private readonly Connection $connection,
-        private readonly CacheItemPoolInterface $cachePool,
+        private readonly CacheItemPoolInterface $cacheApp,
     ) {
     }
 
@@ -32,10 +32,10 @@ final class HealthController extends AbstractController
         }
 
         try {
-            $item = $this->cachePool->getItem('health_ping');
+            $item = $this->cacheApp->getItem('health_ping');
             $item->set('pong');
             $item->expiresAfter(10);
-            $this->cachePool->save($item);
+            $this->cacheApp->save($item);
         } catch (\Throwable) {
             $cacheStatus = 'error';
         }

@@ -109,7 +109,13 @@ PROMPT;
             $sanitizedOffer
         );
 
-        $res = $this->llmProviderFactory->getProvider()->completeJson($systemPrompt, $userPrompt);
+        try {
+            $res = $this->llmProviderFactory->getProvider()->completeJson($systemPrompt, $userPrompt);
+        } catch (\Throwable $e) {
+            $this->subscriptionQuotaService->releaseQuota($user, 'COVER_LETTERS', true);
+            throw $e;
+        }
+
         $title = is_string($res['data']['title'] ?? null) ? $res['data']['title'] : sprintf('Lettre - %s (%s)', $jobTitle, $companyName);
         $content = is_string($res['data']['content'] ?? null) ? $res['data']['content'] : '';
 

@@ -106,7 +106,7 @@ final class AuthSecurityTest extends TestCase
     {
         $owner = new User('owner@example.com', 'hash');
         $attacker = new User('attacker@example.com', 'hash');
-        $template = new ResumeTemplate('ats-classic', 'Classic', 'Desc', PlanTier::FREE, ['#0F172A'], ['Calibri'], []);
+        $template = new ResumeTemplate('ats-classic', 'Classic', 'Desc', PlanTier::FREE, [], ['#0F172A'], ['Calibri']);
         $resume = new Resume($owner, $template, 'Mon CV');
 
         $voter = new ResumeVoter();

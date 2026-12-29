@@ -113,6 +113,7 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
+        "jwt:keys": "@php bin/generate-jwt-keys.php",
         "phpstan": "vendor/bin/phpstan analyse --memory-limit=512M",
         "test": "vendor/bin/phpunit"
     },

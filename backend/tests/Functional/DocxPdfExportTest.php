@@ -8,6 +8,7 @@ use App\Modules\DocumentExport\Application\Service\ResumeToRenderModelMapper;
 use App\Modules\DocumentExport\Infrastructure\Exporter\MpdfExporter;
 use App\Modules\DocumentExport\Infrastructure\Exporter\PhpWordExporter;
 use App\Modules\DocumentExport\Infrastructure\Verifier\AtsPostExportVerifier;
+use App\Modules\Identity\Domain\Entity\UploadedFile;
 use App\Modules\Identity\Domain\Entity\User;
 use App\Modules\Resume\Domain\Entity\Education;
 use App\Modules\Resume\Domain\Entity\Experience;
@@ -30,12 +31,13 @@ final class DocxPdfExportTest extends TestCase
             'Classique ATS',
             'Monocolonne ATS',
             PlanTier::FREE,
+            [],
             ['#0F172A'],
-            ['Calibri', 'Arial'],
-            []
+            ['Calibri', 'Arial']
         );
 
-        $resume = new Resume($user, $template, 'CV Backend Senior', 'Développeur Symfony', 'fr');
+        $resume = new Resume($user, $template, 'CV Backend Senior', 'fr');
+        $resume->setTargetRole('Développeur Symfony');
 
         $pi = new PersonalInformation($resume);
         $pi->update(
@@ -47,24 +49,25 @@ final class DocxPdfExportTest extends TestCase
             country: 'France',
             linkedinUrl: 'https://linkedin.com/in/claire-moreau',
             portfolioUrl: null,
-            summary: '7 ans d\'expérience en architecture API REST et systèmes distribués.',
-            hasPhoto: true // Even when preview has a photo, exports must exclude images
+            summary: '7 ans d\'expérience en architecture API REST et systèmes distribués.'
         );
+        // Even when preview has a photo, exports must exclude images
+        $pi->setPhotoFile(new UploadedFile($user, 'preview-photo.jpg', 'image/jpeg', 1024, 200, 200));
         $resume->setPersonalInformation($pi);
 
-        $resume->addSection(new ResumeSection($resume, SectionType::SUMMARY, 'Résumé professionnel', 0, true));
-        $resume->addSection(new ResumeSection($resume, SectionType::EXPERIENCE, 'Expériences professionnelles', 1, true));
-        $resume->addSection(new ResumeSection($resume, SectionType::EDUCATION, 'Formation', 2, true));
-        $resume->addSection(new ResumeSection($resume, SectionType::SKILL, 'Compétences techniques', 3, true));
+        $resume->addSection(new ResumeSection($resume, SectionType::SUMMARY, 'Résumé professionnel', 0));
+        $resume->addSection(new ResumeSection($resume, SectionType::EXPERIENCE, 'Expériences professionnelles', 1));
+        $resume->addSection(new ResumeSection($resume, SectionType::EDUCATION, 'Formation', 2));
+        $resume->addSection(new ResumeSection($resume, SectionType::SKILL, 'Compétences techniques', 3));
 
         $exp = new Experience(
             $resume,
             'Lead Développeuse Symfony',
             'FinTech Nova',
-            'Paris',
             new \DateTimeImmutable('2022-01-01'),
             null,
             true,
+            'Paris',
             'Conception de microservices de paiement sécurisés.',
             ['Réduction de 40 % de la latence P95 sur les exports'],
             0
@@ -75,10 +78,10 @@ final class DocxPdfExportTest extends TestCase
             $resume,
             'Master Génie Logiciel',
             'Université Paris-Saclay',
-            'Informatique',
             new \DateTimeImmutable('2015-09-01'),
             new \DateTimeImmutable('2017-06-30'),
             false,
+            'Informatique',
             '',
             0
         );

@@ -59,7 +59,12 @@ final class AiAssistantController extends AbstractController
         $this->denyAccessUnlessGranted(ResumeVoter::EDIT, $resume);
         $this->subscriptionQuotaService->consumeQuota($user, 'AI_REQUESTS', true);
 
-        $proposals = $this->aiAssistantService->generateProposals($user, $resume, $mode, $questionnaire, $jobOfferText);
+        try {
+            $proposals = $this->aiAssistantService->generateProposals($user, $resume, $mode, $questionnaire, $jobOfferText);
+        } catch (\Throwable $e) {
+            $this->subscriptionQuotaService->releaseQuota($user, 'AI_REQUESTS', true);
+            throw $e;
+        }
 
         return new JsonResponse([
             'items' => array_map(fn (AIProposal $p): array => $this->serializeProposal($p), $proposals),
